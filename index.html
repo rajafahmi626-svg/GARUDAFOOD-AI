@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#a90018">
+<title>GARUDA — Anime Audio Uploader</title>
+<style>
+:root{--red:#ff4f91;--red2:#ff8bba;--gold:#ffd66e;--ink:#30243d;--muted:#81748d;--paper:#fff;--line:#f1ddeb;--lav:#eee8ff;--cyan:#c9f7ff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,"Trebuchet MS",Arial,sans-serif;background:linear-gradient(135deg,#fff5fb,#f4f0ff 55%,#effcff);color:var(--ink);min-height:100vh}
+header{background:linear-gradient(120deg,#ff5c9b,#a879ff 62%,#62cce8);color:#fff;padding:24px 6vw 70px;position:relative;overflow:hidden}
+header:before{content:"✦　✧　★　✦　✧";position:absolute;inset:20px 0 auto 0;text-align:center;font-size:28px;letter-spacing:22px;color:#ffffff65;pointer-events:none}
+header:after{content:"";position:absolute;width:360px;height:360px;border:2px solid #ffffff40;border-radius:50%;right:-80px;top:-190px;box-shadow:0 0 0 35px #ffffff14,0 0 0 75px #ffffff0c}
+.nav{display:flex;align-items:center;justify-content:space-between;max-width:1100px;margin:auto;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:12px;font-weight:1000;letter-spacing:3px;font-size:20px;text-shadow:0 2px 8px #7e397b55}
+.emblem{width:46px;height:46px;border:2px solid #fff;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:25px;background:#ffffff25;box-shadow:0 5px 15px #5d367b30;transform:rotate(-7deg)}
+.pill{font-size:11px;letter-spacing:1px;border:1px solid #ffffff75;background:#ffffff20;padding:8px 12px;border-radius:30px;color:#fff}
+.hero{max-width:1100px;margin:55px auto 0;position:relative;z-index:1}
+.kicker{color:#fff5bd;font-size:11px;font-weight:900;letter-spacing:3px}
+h1{font-size:clamp(38px,7vw,66px);line-height:.98;margin:15px 0;letter-spacing:-2px;text-shadow:0 5px 18px #713f8b45}
+h1 span{color:#fff4a9}
+.hero p{color:#fff;max-width:520px;line-height:1.7;font-size:15px}
+main{max-width:1100px;margin:-38px auto 50px;padding:0 20px;position:relative;z-index:2}
+.layout{display:grid;grid-template-columns:1.3fr .7fr;gap:20px}
+.panel{background:#ffffffed;border:2px solid #fff;border-radius:24px;padding:25px;box-shadow:0 14px 40px #b47bbd25}
+.panel h2{font-size:18px;margin:0 0 7px}.sub{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.drop{border:2px dashed #e7a8d2;background:linear-gradient(135deg,#fff6fb,#f8f4ff);border-radius:19px;padding:34px 18px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.drag{border-color:#a879ff;background:#f4efff;transform:translateY(-2px)}
+.upload-icon{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#ffb4d4,#c6b4ff);color:#fff;display:grid;place-items:center;font-size:29px;margin:0 auto 14px;box-shadow:0 7px 16px #b47bbd35}
+.drop strong{display:block;font-size:15px}.drop small{display:block;color:var(--muted);margin-top:8px}
+input[type=file]{display:none}
+.file-info{display:none;margin-top:14px;padding:13px;background:#faf5ff;border-radius:14px;align-items:center;gap:12px}
+.file-symbol{width:38px;height:38px;background:#ffe3f0;color:#e64e99;border-radius:12px;display:grid;place-items:center}
+.file-meta{min-width:0;flex:1}.file-meta b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file-meta small{color:var(--muted)}
+button{border:0;border-radius:13px;padding:13px 17px;font-weight:900;cursor:pointer;transition:.18s}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:linear-gradient(100deg,#ff5b9b,#a879ff);color:#fff;box-shadow:0 7px 17px #b47bbd35}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.secondary{background:#f4eafa;color:#744a93}
+.full{width:100%;margin-top:16px}
+.progress-wrap{display:none;margin-top:18px}.progress-top{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin-bottom:9px}
+.track{height:10px;background:#f3e6f1;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,#ff5b9b,#a879ff,#62cce8);border-radius:20px;transition:width .2s}
+.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}
+.audio-preview{display:none;margin-top:17px;border:1px solid var(--line);border-radius:15px;padding:14px;background:#fffaff}
+audio{width:100%;height:38px;margin-top:8px}
+label{display:block;font-size:12px;font-weight:900;margin:18px 0 8px}
+.text-input{width:100%;border:1px solid #ead8e9;border-radius:13px;padding:13px;font-size:14px;outline:none;background:#fff}
+.text-input:focus{border-color:#a879ff;box-shadow:0 0 0 3px #a879ff18}
+.id-row{display:flex;gap:8px}.id-row input{flex:1;min-width:0}
+.side-card{background:linear-gradient(145deg,#49356d,#9c65b9 60%,#e878a9);color:#fff;border-radius:22px;padding:22px;overflow:hidden;position:relative;box-shadow:0 12px 28px #a879ff35}
+.side-card:after{content:"✧";position:absolute;font-weight:900;font-size:190px;color:#ffffff18;right:4px;bottom:-70px}
+.side-card h3{margin:0 0 10px;font-size:17px;position:relative;z-index:1}.side-card p{color:#f8eaff;font-size:12px;line-height:1.7;position:relative;z-index:1}
+.steps{margin-top:18px}.step{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #ffffff30;position:relative;z-index:1}.step:last-child{border:0}
+.num{width:27px;height:27px;flex:none;border-radius:10px;background:#ffffff25;color:#fff2a9;display:grid;place-items:center;font-size:12px;font-weight:900}
+.step b{font-size:12px;display:block}.step small{color:#f4e3f5;font-size:11px;line-height:1.5;display:block;margin-top:4px}
+.notice{margin-top:18px;background:#fff8e5;border:1px solid #f4dfa4;color:#725521;padding:13px;border-radius:14px;font-size:11px;line-height:1.6}
+footer{text-align:center;color:#94859b;font-size:11px;padding:0 20px 28px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;background:#49356d;color:#fff;padding:12px 17px;border-radius:30px;font-size:12px;transition:.25s;pointer-events:none;z-index:9}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{margin-top:42px}header{padding-bottom:65px}.panel{padding:20px}.pill{font-size:9px}}
+
+/* GARUDA public live chat */
+.chat-launch{position:fixed;right:20px;bottom:20px;z-index:30;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(110deg,#ff5b9b,#a879ff);color:#fff;box-shadow:0 10px 28px #8b5db855;display:flex;align-items:center;gap:9px}
+.chat-launch .chat-dot{width:9px;height:9px;border-radius:50%;background:#9dffcf;box-shadow:0 0 0 4px #ffffff25}
+.chat-panel{display:none;position:fixed;right:20px;bottom:84px;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100vh - 120px));z-index:31;background:#fff;border:2px solid #fff;border-radius:22px;box-shadow:0 18px 55px #49356d40;overflow:hidden;flex-direction:column}
+.chat-panel.open{display:flex}
+.chat-head{padding:16px;background:linear-gradient(115deg,#ff5b9b,#a879ff 65%,#62cce8);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.chat-head h3{margin:0;font-size:15px}.chat-head small{display:block;margin-top:4px;color:#fff0fa;font-size:11px}
+.chat-close{background:#ffffff25;color:#fff;padding:7px 11px;border-radius:10px}
+.chat-setup{padding:10px 13px;background:#fff8fc;border-bottom:1px solid #f1ddeb}
+.chat-setup label{margin:0 0 5px}.chat-setup input{padding:9px 11px;font-size:12px}
+.chat-messages{padding:13px;flex:1;overflow-y:auto;background:linear-gradient(180deg,#fffaff,#f7f4ff)}
+.chat-empty{color:#8b7b94;text-align:center;font-size:12px;padding:28px 12px;line-height:1.6}
+.chat-msg{margin:0 0 12px;max-width:88%;overflow-wrap:anywhere}
+.chat-msg.mine{margin-left:auto;text-align:right}
+.chat-bubble{display:inline-block;text-align:left;background:#fff;border:1px solid #f0deef;border-radius:14px 14px 14px 4px;padding:9px 11px;font-size:12px;line-height:1.5;color:#42354c;white-space:pre-wrap}
+.chat-msg.mine .chat-bubble{background:#f0e9ff;border-color:#dfd0ff;border-radius:14px 14px 4px 14px}
+.chat-meta{font-size:10px;color:#92859b;margin:0 3px 4px}
+.chat-compose{padding:11px;display:flex;gap:7px;border-top:1px solid #f1ddeb;background:#fff}
+.chat-compose input{flex:1;min-width:0;padding:11px;border:1px solid #ead8e9;border-radius:12px;font-size:12px}
+.chat-compose button{padding:10px 13px}
+.chat-status{font-size:10px;color:#897b91;padding:0 13px 9px;background:#fff}
+.chat-warning{font-size:10px;color:#876c37;background:#fff8e5;padding:9px 12px;line-height:1.5}
+@media(max-width:480px){.chat-launch{right:14px;bottom:14px}.chat-panel{right:14px;bottom:76px}}
+
+
+/* GARUDA AI Assistant */
+.ai-launch{position:fixed;left:20px;bottom:20px;z-index:30;border:0;border-radius:999px;padding:14px 18px;background:linear-gradient(110deg,#5b73e8,#9c65d6 65%,#ef77b2);color:#fff;box-shadow:0 10px 28px #6556bb55;display:flex;align-items:center;gap:9px}
+.ai-launch .ai-spark{font-size:18px}
+.ai-panel{display:none;position:fixed;left:20px;bottom:84px;width:min(410px,calc(100vw - 28px));height:min(620px,calc(100vh - 120px));z-index:32;background:#fff;border:2px solid #fff;border-radius:22px;box-shadow:0 18px 55px #49356d40;overflow:hidden;flex-direction:column}
+.ai-panel.open{display:flex}
+.ai-head{padding:16px;background:linear-gradient(115deg,#536ee8,#9c65d6 65%,#ec77b4);color:#fff;display:flex;align-items:center;justify-content:space-between}
+.ai-head h3{margin:0;font-size:15px}.ai-head small{display:block;margin-top:4px;color:#f5edff;font-size:11px}
+.ai-head-actions{display:flex;gap:6px;align-items:center}
+.ai-head button{background:#ffffff25;color:#fff;padding:7px 10px;border-radius:10px;font-size:11px}
+.ai-messages{padding:13px;flex:1;overflow-y:auto;background:linear-gradient(180deg,#fffaff,#f4f4ff)}
+.ai-msg{margin:0 0 13px;max-width:94%;overflow-wrap:anywhere}
+.ai-msg.user{margin-left:auto;text-align:right}
+.ai-msg-label{font-size:10px;color:#92859b;margin:0 3px 4px}
+.ai-msg-bubble{display:inline-block;text-align:left;background:#fff;border:1px solid #e6e1fa;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:12px;line-height:1.6;color:#42354c;white-space:pre-wrap}
+.ai-msg.user .ai-msg-bubble{background:#eeeaff;border-color:#dcd2ff;border-radius:14px 14px 4px 14px}
+.ai-compose{padding:11px;display:flex;gap:7px;border-top:1px solid #eee7f5;background:#fff;align-items:flex-end}
+.ai-compose textarea{flex:1;min-width:0;min-height:43px;max-height:120px;resize:vertical;padding:11px;border:1px solid #e5d9ef;border-radius:12px;font:12px inherit;outline:none}
+.ai-compose textarea:focus{border-color:#8d7be9}
+.ai-compose button{padding:11px 13px}
+.ai-status{font-size:10px;color:#897b91;padding:0 13px 9px;background:#fff;min-height:22px}
+.ai-footnote{font-size:10px;color:#876c37;background:#fff8e5;padding:9px 12px;line-height:1.5}
+.ai-typing{font-size:11px;color:#82749a;padding:4px 2px 10px}
+@media(max-width:480px){.ai-launch{left:14px;bottom:14px;padding:12px 14px;font-size:12px}.ai-panel{left:14px;bottom:76px}}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand"><div class="emblem">★</div> GARUDA</div>
+    <div class="pill">ROBLOX AUDIO TOOL</div>
+  </div>
+  <section class="hero">
+    <div class="kicker">✦ ANIME STYLE • SOUND • PLAY ✦</div>
+    <h1>GARUDA<br><span>AUDIO UPLOADER</span></h1>
+    <p>Siapkan audio kamu untuk pengalaman Roblox. Pilih file, dengarkan pratinjau, lalu simpan Audio ID setelah audio berhasil diunggah melalui Roblox.</p>
+  </section>
+</header>
+<main>
+<div class="layout">
+  <section class="panel">
+    <h2>Upload audio</h2>
+    <p class="sub">Pilih file audio dari perangkat kamu untuk melihat detail dan mendengarkan pratinjau.</p>
+    <div class="drop" id="drop">
+      <div class="upload-icon">↑</div>
+      <strong>Tarik file ke sini atau klik untuk memilih</strong>
+      <small>Format MP3, WAV, atau OGG • Maksimum mengikuti ketentuan Roblox</small>
+      <input id="file" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/*">
+    </div>
+    <div class="file-info" id="fileInfo">
+      <div class="file-symbol">♫</div>
+      <div class="file-meta"><b id="fileName"></b><small id="fileSize"></small></div>
+      <button class="secondary" id="remove">Hapus</button>
+    </div>
+    <button class="primary full" id="simulate" disabled>Mulai proses demo</button>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-top"><span id="progressLabel">Menyiapkan audio...</span><span id="percent">0%</span></div>
+      <div class="track"><div class="bar" id="bar"></div></div>
+      <div class="status" id="status">Demo visual — belum mengunggah ke Roblox.</div>
+    </div>
+    <div class="audio-preview" id="preview">
+      <b style="font-size:12px">Pratinjau audio</b>
+      <audio id="player" controls></audio>
+    </div>
+    <div id="preflight" style="display:none;margin-top:16px;border:1px solid #eee8e9;border-radius:13px;padding:14px">
+      <b style="font-size:13px">Pemeriksaan sebelum upload Roblox</b>
+      <div id="checks" style="font-size:12px;line-height:1.8;margin-top:8px;color:#51494d">Memeriksa file...</div>
+      <div id="verdict" style="font-size:12px;font-weight:800;margin-top:10px"></div>
+    </div>
+    <label for="audioId">Audio ID Roblox</label>
+    <div class="id-row">
+      <input class="text-input" id="audioId" placeholder="Masukkan Audio ID Roblox">
+      <button class="primary" id="copy">Copy ID</button>
+    </div>
+    <div class="notice">Catatan: pemeriksaan ini hanya memeriksa syarat teknis yang dapat dibaca browser. Lolos pemeriksaan bukan jaminan lolos moderasi atau hak cipta. Website ini tidak mengunggah file ke Roblox dan tidak membuat Audio ID. Unggah audio yang kamu miliki haknya melalui Creator Dashboard Roblox.</div>
+  </section>
+  <aside>
+    <div class="side-card">
+      <h3>ALUR PENGGUNAAN</h3>
+      <p>Kelola persiapan audio kamu dalam satu halaman yang simpel.</p>
+      <div class="steps">
+        <div class="step"><div class="num">01</div><div><b>Pilih audio</b><small>Pilih file dari HP atau komputer.</small></div></div>
+        <div class="step"><div class="num">02</div><div><b>Periksa audio</b><small>Lihat nama file dan dengarkan pratinjau.</small></div></div>
+        <div class="step"><div class="num">03</div><div><b>Upload di Roblox</b><small>Gunakan Creator Dashboard Roblox untuk mengunggah audio.</small></div></div>
+        <div class="step"><div class="num">04</div><div><b>Tempel Audio ID</b><small>Simpan ID di sini lalu salin ke Roblox Studio.</small></div></div>
+      </div>
+    </div>
+    <div style="padding:18px 4px 0">
+      <a href="https://create.roblox.com/" target="_blank" rel="noopener" style="color:#a90018;font-weight:800;font-size:13px;text-decoration:none">Buka Roblox Creator Dashboard ↗</a>
+    </div>
+  </aside>
+</div>
+</main>
+<footer>GARUDA AUDIO UPLOADER • Fan-made utility interface • Tidak berafiliasi dengan Roblox Corporation.</footer>
+<div class="toast" id="toast">Audio ID disalin!</div>
+
+<button class="chat-launch" id="chatLaunch" type="button"><span class="chat-dot"></span> GARUDA LIVE CHAT</button>
+<section class="chat-panel" id="chatPanel" aria-label="GARUDA ruang obrolan publik">
+  <div class="chat-head">
+    <div><h3>💬 GARUDA COMMUNITY</h3><small>Ruang obrolan publik</small></div>
+    <button class="chat-close" id="chatClose" type="button" aria-label="Tutup chat">✕</button>
+  </div>
+  <div class="chat-setup">
+    <label for="chatName">Nama tampilan</label>
+    <input class="text-input" id="chatName" maxlength="24" placeholder="Masukkan nama kamu">
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="chat-empty">Selamat datang di GARUDA Community!<br>Hubungkan layanan chat untuk mulai mengobrol bersama pengunjung lain.</div>
+  </div>
+  <div class="chat-status" id="chatStatus">Chat belum dikonfigurasi.</div>
+  <form class="chat-compose" id="chatForm">
+    <input id="chatText" maxlength="500" placeholder="Tulis pesan..." autocomplete="off" disabled>
+    <button class="primary" id="chatSend" type="submit" disabled>Kirim</button>
+  </form>
+  <div class="chat-warning">Jangan bagikan kata sandi, API Key, atau informasi pribadi. Pesan di ruang ini dapat dilihat semua pengunjung.</div>
+</section>
+
+
+<button class="ai-launch" id="aiLaunch" type="button"><span class="ai-spark">✦</span> GARUDA AI</button>
+<section class="ai-panel" id="aiPanel" aria-label="GARUDA AI Assistant">
+  <div class="ai-head">
+    <div><h3>✦ GARUDA AI ASSISTANT</h3><small>Asisten pintar • Tanya apa saja • Coding & Roblox</small></div>
+    <div class="ai-head-actions">
+      <button id="aiClear" type="button" title="Hapus percakapan">Bersihkan</button>
+      <button id="aiClose" type="button" aria-label="Tutup AI">✕</button>
+    </div>
+  </div>
+  <div class="ai-messages" id="aiMessages" aria-live="polite">
+    <div class="ai-msg"><div class="ai-msg-label">GARUDA AI</div><div class="ai-msg-bubble">Halo! 👋 Saya GARUDA AI. Kamu bisa bertanya tentang apa saja, meminta bantuan scripting Roblox Lua, membuat website, memperbaiki error, atau belajar pemrograman. Apa yang ingin kamu buat hari ini?</div></div>
+  </div>
+  <div class="ai-status" id="aiStatus">Siap membantu. Riwayat percakapan tersimpan sementara selama panel ini terbuka.</div>
+  <form class="ai-compose" id="aiForm">
+    <textarea id="aiInput" maxlength="4000" rows="2" placeholder="Tulis pertanyaan atau tempel script di sini..." autocomplete="off"></textarea>
+    <button class="primary" id="aiSend" type="submit">Kirim</button>
+  </form>
+  <div class="ai-footnote">Jangan masukkan password, API Key, atau data rahasia. Jawaban AI perlu diperiksa sebelum digunakan, terutama script yang mengubah game atau data.</div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+let currentUrl=null;
+function choose(file){
+ if(!file)return;
+ if(!file.type.startsWith('audio/')){notify('Pilih file audio yang valid.');return}
+ if(currentUrl)URL.revokeObjectURL(currentUrl);
+ currentUrl=URL.createObjectURL(file);
+ runPreflight(file);
+ $('fileName').textContent=file.name;
+ $('fileSize').textContent=(file.size/1024/1024).toFixed(2)+' MB';
+ $('fileInfo').style.display='flex';$('preview').style.display='block';
+ $('player').src=currentUrl;$('simulate').disabled=false;
+ $('progressWrap').style.display='none';
+}
+$('drop').addEventListener('click',()=>$('file').click());
+$('file').addEventListener('change',e=>choose(e.target.files[0]));
+$('drop').addEventListener('dragover',e=>{e.preventDefault();$('drop').classList.add('drag')});
+$('drop').addEventListener('dragleave',()=>$('drop').classList.remove('drag'));
+$('drop').addEventListener('drop',e=>{e.preventDefault();$('drop').classList.remove('drag');choose(e.dataTransfer.files[0])});
+$('remove').onclick=()=>{if(currentUrl)URL.revokeObjectURL(currentUrl);currentUrl=null;$('file').value='';$('fileInfo').style.display='none';$('preview').style.display='none';$('simulate').disabled=true;$('progressWrap').style.display='none'};
+$('simulate').onclick=()=>{
+ $('simulate').disabled=true;$('progressWrap').style.display='block';
+ let p=0;const statuses=['Membaca file audio...','Memeriksa detail audio...','Menyiapkan pratinjau...','Demo selesai. Lanjutkan upload melalui Roblox Creator Dashboard.'];
+ const timer=setInterval(()=>{p=Math.min(100,p+5+Math.floor(Math.random()*9));$('bar').style.width=p+'%';$('percent').textContent=p+'%';$('progressLabel').textContent=p<35?statuses[0]:p<65?statuses[1]:p<100?statuses[2]:statuses[3];if(p>=100){clearInterval(timer);$('status').textContent='Selesai — ini hanya simulasi tampilan, file belum dikirim ke Roblox.';$('simulate').disabled=false}},170);
+};
+$('copy').onclick=async()=>{const value=$('audioId').value.trim();if(!value){notify('Masukkan Audio ID terlebih dahulu.');return}try{await navigator.clipboard.writeText(value);notify('Audio ID berhasil disalin!')}catch(e){$('audioId').select();document.execCommand('copy');notify('Audio ID disalin!')}};
+function notify(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+
+async function runPreflight(file){
+  $('preflight').style.display='block';
+  $('checks').textContent='Sedang memeriksa format, ukuran, durasi, sample rate, dan channel...';
+  $('verdict').textContent='';
+  const ext=(file.name.split('.').pop()||'').toLowerCase();
+  const allowed=['mp3','ogg','wav','flac'];
+  const rows=[];
+  const add=(ok,label,detail='')=>rows.push({ok,label,detail});
+  add(allowed.includes(ext),'Format file',allowed.includes(ext)?'.'+ext+' didukung Roblox':'.'+ext+' bukan format yang didukung');
+  add(file.size < 20*1024*1024,'Ukuran file',`${(file.size/1024/1024).toFixed(2)} MB (harus kurang dari 20 MB)`);
+  let decoded=null;
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const buffer=await ctx.decodeAudioData(await file.arrayBuffer());
+    decoded={duration:buffer.duration,sampleRate:buffer.sampleRate,channels:buffer.numberOfChannels};
+    await ctx.close();
+    add(buffer.duration < 420,'Durasi',`${(buffer.duration/60).toFixed(2)} menit (harus kurang dari 7 menit)`);
+    add(buffer.sampleRate <= 48000,'Sample rate',`${buffer.sampleRate} Hz (maksimal 48.000 Hz)`);
+    add([1,2,3,6].includes(buffer.numberOfChannels),'Jumlah channel',`${buffer.numberOfChannels} channel terdeteksi`);
+  }catch(e){
+    add(false,'Pemeriksaan teknis audio','Browser tidak dapat membaca/decoding file ini. Coba ekspor ulang sebagai MP3 atau WAV standar.');
+  }
+  $('checks').innerHTML=rows.map(r=>`<div>${r.ok?'✓':'✕'} <b>${r.label}:</b> ${r.detail}</div>`).join('');
+  const pass=rows.every(r=>r.ok);
+  $('verdict').textContent=pass?'LULUS PEMERIKSAAN TEKNIS — belum menjamin lolos moderasi Roblox.':'PERLU DIPERBAIKI — file berisiko ditolak karena persyaratan teknis.';
+  $('verdict').style.color=pass?'#187344':'#b4001b';
+}
+
+
+
+// GARUDA AI — browser calls the same-origin Cloudflare Pages Function at /api/ai.
+// Keep the OpenAI API key only in the server-side environment variable OPENAI_API_KEY.
+(function initGarudaAI(){
+  const panel=$('aiPanel'), launch=$('aiLaunch'), close=$('aiClose');
+  const form=$('aiForm'), input=$('aiInput'), send=$('aiSend');
+  const messagesEl=$('aiMessages'), status=$('aiStatus'), clear=$('aiClear');
+  const history=[];
+  launch.addEventListener('click',()=>panel.classList.toggle('open'));
+  close.addEventListener('click',()=>panel.classList.remove('open'));
+  clear.addEventListener('click',()=>{
+    history.length=0;
+    messagesEl.innerHTML='';
+    addBubble('GARUDA AI','Percakapan dibersihkan. Silakan mulai pertanyaan baru.');
+    status.textContent='Riwayat percakapan lokal telah dibersihkan.';
+  });
+  function addBubble(who,text,isUser=false){
+    const wrap=document.createElement('div');
+    wrap.className='ai-msg'+(isUser?' user':'');
+    const label=document.createElement('div');
+    label.className='ai-msg-label'; label.textContent=who;
+    const bubble=document.createElement('div');
+    bubble.className='ai-msg-bubble'; bubble.textContent=text;
+    wrap.append(label,bubble); messagesEl.appendChild(wrap);
+    messagesEl.scrollTop=messagesEl.scrollHeight;
+    return wrap;
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const prompt=input.value.trim();
+    if(!prompt || send.disabled) return;
+    if(prompt.length>4000){status.textContent='Pesan terlalu panjang. Maksimum 4.000 karakter.';return;}
+    addBubble('Kamu',prompt,true);
+    history.push({role:'user',content:prompt});
+    input.value=''; send.disabled=true; status.textContent='GARUDA AI sedang berpikir...';
+    const typing=document.createElement('div');
+    typing.className='ai-typing'; typing.textContent='✦ GARUDA AI sedang menyiapkan jawaban...';
+    messagesEl.appendChild(typing); messagesEl.scrollTop=messagesEl.scrollHeight;
+    try{
+      const response=await fetch('/api/ai',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({messages:history.slice(-16)})
+      });
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(data.error||'Layanan AI belum siap. Periksa konfigurasi server.');
+      const answer=String(data.reply||'Maaf, saya belum mendapatkan jawaban. Coba ulangi.');
+      history.push({role:'assistant',content:answer});
+      addBubble('GARUDA AI',answer);
+      status.textContent='Jawaban selesai.';
+    }catch(err){
+      history.pop();
+      addBubble('GARUDA AI','Maaf, GARUDA AI belum terhubung. '+(err.message||'Silakan coba lagi nanti.'));
+      status.textContent='Koneksi AI gagal atau backend belum dipasang.';
+    }finally{
+      typing.remove(); send.disabled=false; input.focus();
+    }
+  });
+})();
+
+
+// GARUDA public chat — connect a Supabase project to enable shared messages.
+const GARUDA_CHAT_CONFIG = {
+  supabaseUrl: "MASUKKAN_SUPABASE_PROJECT_URL",
+  supabaseAnonKey: "MASUKKAN_SUPABASE_ANON_KEY"
+};
+(function initGarudaPublicChat(){
+  const panel=document.getElementById('chatPanel');
+  const launch=document.getElementById('chatLaunch');
+  const close=document.getElementById('chatClose');
+  const form=document.getElementById('chatForm');
+  const nameInput=document.getElementById('chatName');
+  const textInput=document.getElementById('chatText');
+  const sendButton=document.getElementById('chatSend');
+  const messages=document.getElementById('chatMessages');
+  const status=document.getElementById('chatStatus');
+  let supabaseClient=null, channel=null, seen=new Set();
+  const ready=GARUDA_CHAT_CONFIG.supabaseUrl.startsWith('https://')
+    && !GARUDA_CHAT_CONFIG.supabaseUrl.includes('MASUKKAN_')
+    && GARUDA_CHAT_CONFIG.supabaseAnonKey.length>20
+    && !GARUDA_CHAT_CONFIG.supabaseAnonKey.includes('MASUKKAN_');
+  launch.addEventListener('click',()=>panel.classList.toggle('open'));
+  close.addEventListener('click',()=>panel.classList.remove('open'));
+  function safeText(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function renderMessage(row){
+    if(!row || !row.id || seen.has(row.id)) return;
+    seen.add(row.id);
+    const mine=row.sender_name===nameInput.value.trim();
+    const wrap=document.createElement('div');
+    wrap.className='chat-msg'+(mine?' mine':'');
+    const time=row.created_at?new Date(row.created_at).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+    wrap.innerHTML='<div class="chat-meta">'+safeText(row.sender_name||'Pengunjung')+' · '+safeText(time)+'</div><div class="chat-bubble">'+safeText(row.message||'')+'</div>';
+    messages.appendChild(wrap);
+    messages.scrollTop=messages.scrollHeight;
+  }
+  async function connect(){
+    if(!ready){status.textContent='Perlu konfigurasi Supabase agar semua pengunjung bisa saling melihat pesan.';return;}
+    if(!window.supabase){status.textContent='Layanan chat gagal dimuat. Periksa koneksi internet.';return;}
+    supabaseClient=window.supabase.createClient(GARUDA_CHAT_CONFIG.supabaseUrl,GARUDA_CHAT_CONFIG.supabaseAnonKey);
+    const result=await supabaseClient.from('chat_messages').select('id,sender_name,message,created_at').order('created_at',{ascending:true}).limit(100);
+    if(result.error){status.textContent='Chat belum siap: periksa tabel dan izin Supabase.';return;}
+    messages.innerHTML='';
+    result.data.forEach(renderMessage);
+    channel=supabaseClient.channel('garuda-public-room')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>renderMessage(payload.new))
+      .subscribe((state)=>{status.textContent=state==='SUBSCRIBED'?'Terhubung · ruang publik':'Menghubungkan ke ruang publik...';});
+    textInput.disabled=false;sendButton.disabled=false;
+  }
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const sender=nameInput.value.trim(), message=textInput.value.trim();
+    if(!sender){status.textContent='Isi nama tampilan terlebih dahulu.';nameInput.focus();return;}
+    if(!message || !supabaseClient)return;
+    sendButton.disabled=true;
+    const result=await supabaseClient.from('chat_messages').insert({sender_name:sender,message});
+    sendButton.disabled=false;
+    if(result.error){status.textContent='Pesan gagal dikirim. Coba lagi.';return;}
+    textInput.value='';
+  });
+  const script=document.createElement('script');
+  script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.onload=connect;
+  script.onerror=()=>{status.textContent='Tidak dapat memuat layanan chat.';};
+  document.head.appendChild(script);
+})();
+
+</script>
+</body>
+</html>
